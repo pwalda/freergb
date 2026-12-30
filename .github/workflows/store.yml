@@ -26,6 +26,7 @@ jobs:
         shell: bash
       - run: tools/ci/build-sensord.sh
         shell: bash
+      - run: cargo build --release -p freergb-openrgbd
       # The About sheet lists every library's licence; the UI build folds this in.
       - uses: taiki-e/install-action@v2
         with:
