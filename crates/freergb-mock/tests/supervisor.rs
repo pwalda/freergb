@@ -399,6 +399,38 @@ async fn foreign_server_that_comes_back_within_grace_is_not_replaced() {
 }
 
 #[tokio::test]
+async fn a_service_still_starting_is_waited_for_not_replaced() {
+    let port = free_port();
+    let tripwire = tmp("t-service");
+    let mut c = cfg(
+        port,
+        Some(mock_cmd(&[("FREERGB_MOCK_TRIPWIRE", &tripwire)], &[])),
+    );
+    c.service_grace = Duration::from_secs(10);
+    let sup = Supervisor::start(c);
+    tokio::time::sleep(Duration::from_millis(600)).await;
+    let service = MockServer::start_on(devices::default_set(), port)
+        .await
+        .unwrap();
+    wait_state(&sup, "the service", connected(false)).await;
+    assert!(sup.owned_pid().is_none());
+    assert!(!tripwire.exists());
+    sup.shutdown().await;
+    drop(service);
+}
+
+#[tokio::test]
+async fn a_service_that_never_answers_is_replaced_after_its_grace() {
+    let port = free_port();
+    let mut c = cfg(port, Some(mock_cmd(&[], &[])));
+    c.service_grace = Duration::from_millis(400);
+    let sup = Supervisor::start(c);
+    wait_state(&sup, "our own server", connected(true)).await;
+    sup.shutdown().await;
+    port_closes(port).await;
+}
+
+#[tokio::test]
 async fn foreign_server_that_stays_gone_is_taken_over_after_grace() {
     let port = free_port();
     let foreign = MockServer::start_on(devices::default_set(), port)

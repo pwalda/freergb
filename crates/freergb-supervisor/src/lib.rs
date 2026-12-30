@@ -46,6 +46,9 @@ pub struct Config {
     pub stop_grace: Duration,
     /// How long to wait for a vanished foreign server to come back before launching ours.
     pub foreign_grace: Duration,
+    /// A service of ours is expected on the port: give it this long to answer first, before
+    /// launching a server that would take the port from it.
+    pub service_grace: Duration,
     pub restart: RestartPolicy,
 }
 
@@ -61,6 +64,7 @@ impl Default for Config {
             ready_poll: Duration::from_millis(250),
             stop_grace: Duration::from_secs(3),
             foreign_grace: Duration::from_secs(5),
+            service_grace: Duration::ZERO,
             restart: RestartPolicy::default(),
         }
     }
@@ -254,6 +258,7 @@ async fn supervise(
     let addr = SocketAddr::new(cfg.host, cfg.port);
     let mut restart = RestartState::new(cfg.restart.clone());
     let mut foreign_lost_at: Option<Instant> = None;
+    let started = Instant::now();
     let mut unsettled = 0u32;
     let fail = |kind, message: String| {
         out.client.send_replace(None);
@@ -271,6 +276,10 @@ async fn supervise(
             }
             Probe::Closed => {
                 unsettled = 0;
+                if started.elapsed() < cfg.service_grace {
+                    guard(sd, tokio::time::sleep(cfg.ready_poll)).await?;
+                    continue;
+                }
                 if foreign_lost_at.is_some_and(|t| t.elapsed() < cfg.foreign_grace) {
                     out.state(State::Reconnecting {
                         attempt: 1,

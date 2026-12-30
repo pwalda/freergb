@@ -90,6 +90,13 @@ fn config_from_env() -> Config {
         port,
         command,
         connect: ConnectOptions::default(),
+        // The Store package's OpenRGB service may still be looking for devices, right after
+        // installing or at login.
+        service_grace: if crate::package::packaged() {
+            Duration::from_secs(30)
+        } else {
+            Duration::ZERO
+        },
         ..Config::default()
     }
 }
