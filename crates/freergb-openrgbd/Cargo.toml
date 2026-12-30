@@ -1,0 +1,20 @@
+[package]
+name = "freergb-openrgbd"
+description = "The Store package's OpenRGB service: runs the unmodified OpenRGB with its settings outside the read-only package"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Like freergb-sensord: unsafe only in the Windows module, for the job object.
+[lints.rust]
+unsafe_code = "deny"
+
+[build-dependencies]
+# Already in the tree through tauri-build.
+tauri-winres = "=0.3.7"
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "=0.8.1"
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects"] }
