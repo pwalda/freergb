@@ -1,0 +1,67 @@
+name: Store package
+# Manual: Actions tab -> "Store package" -> Run workflow. Builds the Microsoft Store package
+# twice: unsigned, to upload to Partner Center, and signed with a throwaway certificate, to
+# try on a PC first. See docs/RELEASING.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+        working-directory: ui
+      - run: tools/ci/fetch-openrgb.sh
+        shell: bash
+      - run: tools/ci/build-sensord.sh
+        shell: bash
+      # The About sheet lists every library's licence; the UI build folds this in.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.3
+      - run: tools/ci/licenses.sh
+        shell: bash
+      # beforeBuildCommand in tauri.conf.json builds the UI.
+      - run: npx --yes @tauri-apps/cli@2 build --no-bundle
+        working-directory: crates/freergb-app
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: tools/ci/build-pawniolib.sh
+        shell: bash
+      - run: tools/ci/build-msix.sh
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-upload
+          path: target/msix/*_store.msix
+          if-no-files-found: error
+      # A new certificate every run; its private key stays on this runner and is gone with it.
+      - name: Copy signed for testing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          [xml]$manifest = Get-Content target/msix/layout/AppxManifest.xml
+          $cert = New-SelfSignedCertificate -Type Custom -KeyUsage DigitalSignature `
+            -CertStoreLocation Cert:\CurrentUser\My -Subject $manifest.Package.Identity.Publisher `
+            -FriendlyName 'freeRGB test package' -NotAfter (Get-Date).AddDays(30) `
+            -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+          New-Item -ItemType Directory target/msix/test | Out-Null
+          Copy-Item (Get-Item target/msix/*_store.msix) target/msix/test/freeRGB-test.msix
+          signtool sign /fd SHA256 /sha1 $cert.Thumbprint target/msix/test/freeRGB-test.msix
+          Export-Certificate -Cert $cert -FilePath target/msix/test/freeRGB-test.cer | Out-Null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-test
+          path: target/msix/test/*
+          if-no-files-found: error

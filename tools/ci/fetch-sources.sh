@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts the source of everything a release redistributes under a copyleft licence into $1:
 # OpenRGB (GPL) and, from its Windows bundle, Qt and libusb (LGPL), plus the PawnIO modules
-# the sensor service embeds (LGPL). Attached to every release beside the installers.
+# the sensor service embeds and the Store package's PawnIOLib (LGPL). Attached to every release beside the installers.
 set -euo pipefail
 out=$1
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -22,3 +22,5 @@ get https://github.com/libusb/libusb/releases/download/v1.0.27/libusb-1.0.27.tar
   libusb-1.0.27.tar.bz2 ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575
 tag=$(grep -m1 '^tag=' "$root/tools/ci/fetch-pawnio-modules.sh" | cut -d= -f2)
 get "https://github.com/namazso/PawnIO.Modules/archive/refs/tags/$tag.tar.gz" "PawnIO.Modules-$tag-source.tar.gz"
+commit=$(grep -m1 '^commit=' "$root/tools/ci/build-pawniolib.sh" | cut -d= -f2)
+get "https://github.com/namazso/PawnIO/archive/$commit.tar.gz" PawnIO-2.2.0-source.tar.gz

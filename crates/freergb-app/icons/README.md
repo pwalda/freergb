@@ -7,3 +7,6 @@ on the rail's dark tile. The PNGs and `icon.ico` are generated from it:
 
 then copy `32x32.png`, `128x128.png`, `icon.png` and `icon.ico` here (the ones
 `tauri.conf.json` lists).
+
+The Store package's icons (`msix/Assets`) come from the same command with `-p <size>` for each
+size; `targetsize-N` and `scale-200` in their names tell Windows when to use them.

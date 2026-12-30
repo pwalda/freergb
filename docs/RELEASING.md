@@ -30,3 +30,24 @@ update. Losing the key means installed apps can no longer update themselves.
 
 Windows builds ship unsigned. The workflow still has a SignPath step, off unless the
 repository variable `SIGNPATH_ENABLED` is `true`.
+
+## Microsoft Store package
+
+Run the `Store package` workflow by hand. It gives two downloads:
+
+- `store-upload`: the unsigned package for Partner Center. The Store signs it.
+- `store-test`: the same package signed with a certificate made for that run, to try first.
+
+To try it, uninstall the normal freeRGB (both want OpenRGB's port), then in PowerShell as
+administrator, in the unpacked folder:
+
+    Import-Certificate -FilePath freeRGB-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
+    Add-AppxPackage freeRGB-test.msix
+
+Afterwards uninstall freeRGB in Settings > Apps and remove the certificate:
+
+    Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Subject -eq 'CN=78EF58C1-D40D-4214-AFEA-8F0315F75103' | Remove-Item
+
+The Store's version number differs from ours, because it may not start with 0:
+`tools/ci/msix-version.sh` turns 0.1.0-beta.3 into 1.1.3.0. The package keeps OpenRGB's
+settings in the SYSTEM account's profile and cannot install PawnIO; users get that themselves.

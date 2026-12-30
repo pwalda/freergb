@@ -42,6 +42,11 @@ OpenRGB's folder also carries these libraries, as OpenRGB ships them:
   (https://github.com/namazso/PawnIO.Modules). The installer does not include PawnIOLib.dll:
   when PawnIO is installed, it copies PawnIO's own copy into the `openrgb` folder.
 
+- **PawnIOLib** (`PawnIOLib.dll`, Microsoft Store package only), by namazso, built by the freeRGB
+  authors from PawnIO 2.2.0's unmodified source, under the LGPL, version 2.1 or later. Source:
+  https://github.com/namazso/PawnIO/tree/5cdf470831fdfff3f7f1d06363ca6b230f3bf35a, attached to
+  every release.
+
 The PawnIO driver is not part of freeRGB: the installer offers to download it from PawnIO's
 official release.
 

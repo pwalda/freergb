@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Microsoft Store package; tools/ci/build-msix.sh fills in @VERSION@ and packs it.
+     Name, Publisher and PublisherDisplayName are Partner Center's (Product identity). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop desktop6 rescap">
+  <Identity
+    Name="PaweWalda.freeRGB"
+    Publisher="CN=78EF58C1-D40D-4214-AFEA-8F0315F75103"
+    Version="@VERSION@"
+    ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>freeRGB</DisplayName>
+    <PublisherDisplayName>Paweł Walda</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+  <Dependencies>
+    <!-- 2004: the first Windows whose packages can hold services. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="packagedServices" />
+    <rescap:Capability Name="localSystemServices" />
+  </Capabilities>
+  <Applications>
+    <Application Id="freeRGB" Executable="freeRGB.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="freeRGB"
+        Description="One calm place for every light in your PC"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- STARTUP_TASK in src/package.rs. Off until the user turns it on in Settings. -->
+        <desktop:Extension Category="windows.startupTask" Executable="freeRGB.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="freeRGBAtLogin" Enabled="false" DisplayName="freeRGB" />
+        </desktop:Extension>
+        <desktop6:Extension Category="windows.service" Executable="freergb-openrgbd.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop6:Service Name="freeRGB-OpenRGB-Store" StartupType="auto" StartAccount="localSystem" />
+        </desktop6:Extension>
+        <desktop6:Extension Category="windows.service" Executable="freergb-sensord.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop6:Service Name="freeRGB-Sensors-Store" StartupType="auto" StartAccount="localSystem" />
+        </desktop6:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>
