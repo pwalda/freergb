@@ -7,8 +7,7 @@
 use serde::Deserialize;
 
 /// What a look needs for this reading, shown while there is none.
-pub const NEEDS: &str =
-    "Needs PawnIO (the freeRGB installer offers it) or LibreHardwareMonitor running";
+pub const NEEDS: &str = "Needs PawnIO (free, from pawnio.eu) or LibreHardwareMonitor running";
 
 /// One temperature sensor as LibreHardwareMonitor lists it.
 #[derive(Debug, Clone, Deserialize)]
